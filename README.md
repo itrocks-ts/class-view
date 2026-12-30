@@ -231,12 +231,13 @@ instance.
 
 - `...properties: (keyof T)[]` – One or more property names.
 
-If you do not pass any property names, the decorator will try to
-inspect the class using `@itrocks/reflect` to discover its properties,
-then select:
-
-- all properties considered *required* by `requiredOf`, or
-- the first three properties if none are required.
+With no property names, the first call to `representativeOf` inspects the class using
+[`@itrocks/reflect`](https://github.com/itrocks-ts/reflect). Automatic selection skips
+[`Binary`](https://github.com/itrocks-ts/property-type#binary) fields and strings with a declared
+[`@Length` or `@MaxLength`](https://github.com/itrocks-ts/length) above 255 characters, even when required.
+The result includes all eligible properties considered *required* by `requiredOf`.
+If none are required, it includes up to the first three eligible properties.
+If no eligible properties remain, the result is an empty array. An explicit list keeps the named properties in order.
 
 #### `representativeOf(target)`
 
@@ -246,10 +247,8 @@ import { representativeOf } from '@itrocks/class-view'
 const props = representativeOf(Movie) // e.g. ['title']
 ```
 
-Returns the list of property names marked as representative for a
-class or instance. If `@Representative` has not yet been applied to the
-class, it is applied lazily with the default discovery rules described
-above.
+Returns the list of property names that identify a class or instance.
+Without an explicit list, the default selection is cached once the class file is registered.
 
 #### `representativeValueOf(target)`
 
